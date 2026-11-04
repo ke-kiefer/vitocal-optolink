@@ -9,6 +9,7 @@ DOMAIN = "vitocal_optolink"
 CONF_BASE_PATH = "base_path"
 CONF_TOKEN = "token"
 CONF_SCAN_INTERVAL = "scan_interval"
+CONF_WRITE_DELAY = "write_delay"
 
 DEFAULT_NAME = "Vitocal 200-A"
 DEFAULT_PORT = 5000
@@ -16,6 +17,10 @@ DEFAULT_BASE_PATH = "/api/vcontrol/"
 DEFAULT_SCAN_INTERVAL = 60  # seconds; one /commands/all takes about 7 s
 MIN_SCAN_INTERVAL = 30
 MAX_SCAN_INTERVAL = 3600
+# seconds to wait for further changes of a setpoint before writing it (0 = write at once);
+# clicking the arrows of a number box sends one value per click
+DEFAULT_WRITE_DELAY = 3
+MAX_WRITE_DELAY = 30
 
 # data types of pyvcontrol written as numbers (pyvcontrol.viControl.NUMERIC_TYPES)
 NUMERIC_TYPES = {"IS10", "IU10", "IUNON", "IU3600"}

@@ -19,12 +19,15 @@ from .const import (
     CONF_BASE_PATH,
     CONF_SCAN_INTERVAL,
     CONF_TOKEN,
+    CONF_WRITE_DELAY,
     DEFAULT_BASE_PATH,
     DEFAULT_NAME,
     DEFAULT_PORT,
     DEFAULT_SCAN_INTERVAL,
+    DEFAULT_WRITE_DELAY,
     DOMAIN,
     MAX_SCAN_INTERVAL,
+    MAX_WRITE_DELAY,
     MIN_SCAN_INTERVAL,
 )
 from .coordinator import VitocalConfigEntry
@@ -133,14 +136,30 @@ class VitocalOptionsFlow(OptionsFlow):
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
-            return self.async_create_entry(data={CONF_SCAN_INTERVAL: int(user_input[CONF_SCAN_INTERVAL])})
-        current = self.config_entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
+            return self.async_create_entry(data={
+                CONF_SCAN_INTERVAL: int(user_input[CONF_SCAN_INTERVAL]),
+                CONF_WRITE_DELAY: int(user_input[CONF_WRITE_DELAY]),
+            })
+        options = self.config_entry.options
         schema = vol.Schema(
             {
-                vol.Required(CONF_SCAN_INTERVAL, default=current): selector.NumberSelector(
+                vol.Required(
+                    CONF_SCAN_INTERVAL, default=options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
+                ): selector.NumberSelector(
                     selector.NumberSelectorConfig(
                         min=MIN_SCAN_INTERVAL,
                         max=MAX_SCAN_INTERVAL,
+                        step=1,
+                        unit_of_measurement="s",
+                        mode=selector.NumberSelectorMode.BOX,
+                    )
+                ),
+                vol.Required(
+                    CONF_WRITE_DELAY, default=options.get(CONF_WRITE_DELAY, DEFAULT_WRITE_DELAY)
+                ): selector.NumberSelector(
+                    selector.NumberSelectorConfig(
+                        min=0,
+                        max=MAX_WRITE_DELAY,
                         step=1,
                         unit_of_measurement="s",
                         mode=selector.NumberSelectorMode.BOX,

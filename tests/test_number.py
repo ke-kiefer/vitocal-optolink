@@ -11,9 +11,17 @@ from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 
+from custom_components.vitocal_optolink.const import CONF_WRITE_DELAY
+
 from .conftest import BASE_URL, setup
 
 HOT_WATER = "number.vitocal_200_a_warmwasser_soll"
+
+
+@pytest.fixture(autouse=True)
+def write_at_once(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    """These tests write without delay; collecting values is tested in test_number_delay.py."""
+    hass.config_entries.async_update_entry(entry, options={CONF_WRITE_DELAY: 0})
 
 
 async def set_value(hass: HomeAssistant, entity_id: str, value: float) -> None:

@@ -51,12 +51,14 @@
   "options": {
     "step": {
       "init": {
-        "title": "Abfrage",
+        "title": "Abfrage und Schreiben",
         "data": {
-          "scan_interval": "Intervall"
+          "scan_interval": "Intervall",
+          "write_delay": "Schreibverzögerung"
         },
         "data_description": {
-          "scan_interval": "Sekunden zwischen zwei Abfragen aller Werte. Eine Abfrage dauert etwa 7 Sekunden."
+          "scan_interval": "Sekunden zwischen zwei Abfragen aller Werte. Eine Abfrage dauert etwa 7 Sekunden.",
+          "write_delay": "Sekunden, die nach dem Ändern eines Sollwerts auf weitere Änderungen gewartet wird. Beim Durchklicken wird so nur der letzte Wert geschrieben. 0 = sofort schreiben."
         }
       }
     }

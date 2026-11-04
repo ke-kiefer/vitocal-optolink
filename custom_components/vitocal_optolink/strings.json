@@ -51,12 +51,14 @@
   "options": {
     "step": {
       "init": {
-        "title": "Polling",
+        "title": "Polling and writing",
         "data": {
-          "scan_interval": "Interval"
+          "scan_interval": "Interval",
+          "write_delay": "Write delay"
         },
         "data_description": {
-          "scan_interval": "Seconds between two reads of all values. One read takes about 7 seconds."
+          "scan_interval": "Seconds between two reads of all values. One read takes about 7 seconds.",
+          "write_delay": "Seconds to wait for further changes of a setpoint before it is written, so that clicking through values sends only the final one. 0 = write at once."
         }
       }
     }

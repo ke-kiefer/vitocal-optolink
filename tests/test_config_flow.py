@@ -10,7 +10,13 @@ from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 
-from custom_components.vitocal_optolink.const import CONF_BASE_PATH, CONF_SCAN_INTERVAL, CONF_TOKEN, DOMAIN
+from custom_components.vitocal_optolink.const import (
+    CONF_BASE_PATH,
+    CONF_SCAN_INTERVAL,
+    CONF_TOKEN,
+    CONF_WRITE_DELAY,
+    DOMAIN,
+)
 
 from .conftest import BASE_URL, DEVICE_RAW, ENTRY_DATA, HOST, INFO, setup
 
@@ -100,8 +106,12 @@ async def test_reconfigure_new_address(hass: HomeAssistant, aioclient_mock: Aioh
 async def test_options(hass: HomeAssistant, api, entry: MockConfigEntry) -> None:
     await setup(hass, entry)
     result = await hass.config_entries.options.async_init(entry.entry_id)
-    result = await hass.config_entries.options.async_configure(result["flow_id"], {CONF_SCAN_INTERVAL: 120.0})
+    # defaults shown in the form
+    defaults = {str(k): k.default() for k in result["data_schema"].schema}
+    assert defaults == {CONF_SCAN_INTERVAL: 60, CONF_WRITE_DELAY: 3}
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {CONF_SCAN_INTERVAL: 120.0, CONF_WRITE_DELAY: 5.0})
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert entry.options == {CONF_SCAN_INTERVAL: 120}
+    assert entry.options == {CONF_SCAN_INTERVAL: 120, CONF_WRITE_DELAY: 5}
     await hass.async_block_till_done()
     assert entry.runtime_data.coordinator.update_interval.total_seconds() == 120
