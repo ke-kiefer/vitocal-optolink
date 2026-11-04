@@ -1,18 +1,54 @@
 '''REST API using python flask for pyViControl'''
 
+from contextlib import contextmanager
 from flask import Flask, jsonify, request
-from pyvcontrol.viControl import viControl, viValueException, viCommandRejected, ENERGY_BALANCE_COMMAND
+from pyvcontrol.viControl import viControl, viControlBusy, viValueException, viCommandRejected, ENERGY_BALANCE_COMMAND
 from pyvcontrol.viData import viDataException
 from pyvcontrol.viConfig import VC_CONFIG
 
 app = Flask(__name__)
 basepath = VC_CONFIG.get_api_basepath()
 
+# seconds a client should wait before repeating a request that found the interface busy
+BUSY_RETRY_AFTER = 5
+
 error_cmd_not_found = {
     'message': 'Command not found!',
     'status': 'error',
     'http_code': 404
 }
+
+
+@contextmanager
+def heating():
+    """Opens the Optolink connection for one request and always releases it again.
+
+    Raises viControlBusy if another request holds the interface longer than serial_lock_timeout.
+    """
+    vo = viControl()
+    try:
+        vo.initialize_communication()
+        yield vo
+    finally:
+        vo.close()
+
+
+def _unavailable(ex, message='No connection to viessmann device'):
+    """503 response. A busy interface gets status 'busy' and a Retry-After header."""
+    if isinstance(ex, viControlBusy):
+        return jsonify({'message': str(ex), 'status': 'busy'}), 503, {'Retry-After': str(BUSY_RETRY_AFTER)}
+    return jsonify({'message': message, 'status': 'error', 'exception': str(ex)}), 503
+
+
+def read_entry(command, vd) -> dict:
+    """Entry of /commands/all and /command/<command>. raw and value are None for invalid values."""
+    raw = vd.value
+    return {
+        'command': command,
+        'raw': raw,
+        'unit': vd.unit,
+        'value': None if raw is None else f'{raw}{vd.unit}',
+    }
 
 
 def week_energy_entries(week) -> dict:
@@ -45,48 +81,62 @@ def week_energy_entries(week) -> dict:
         add(f'ArbeitszahlWoche_{label}', pf(heat, electricity), '', 'performance_factor', 'measurement')
     return entries
 
+
 @app.route(f'{basepath}status', methods=['GET'])
 def get_status():
     try:
-        vo = viControl()
-        vo.initialize_communication()
-        return jsonify({'message':'Connectiviy test successful', 'status': 'success'}), 200
-    except:
-        return jsonify({'message':'No connection to viessmann device', 'status': 'error'}), 503
+        with heating():
+            pass
+    except Exception as ex:
+        return _unavailable(ex)
+    return jsonify({'message': 'Connectiviy test successful', 'status': 'success'}), 200
+
+
+@app.route(f'{basepath}info', methods=['GET'])
+def get_info():
+    """Device identification (0x00F8) and API settings, e.g. for the Home Assistant integration.
+
+    device_id 204C with data_point_list CU401B_A is a Vitocal xxx-A with Vitotronic 200 WO1C.
+    """
+    try:
+        with heating() as vo:
+            device = vo.read_device_info().value
+    except Exception as ex:
+        return _unavailable(ex)
+    return jsonify({
+        'device': device,
+        'api': {
+            'write_enabled': VC_CONFIG.get_api_write_enabled(),
+        },
+    }), 200
 
 
 @app.route(f'{basepath}commands/all', methods=['GET'])
 def get_all_commands():
     try:
-        vo = viControl()
-        vo.initialize_communication()
-
-        reponse_json = {}
-        for cmd, vc in VC_CONFIG.get_commands().items():
-            # function calls need arguments and cannot be read, see /energy
-            if vc.access_mode == 'X':
-                continue
-            try:
-                vd = vo.execute_read_command(cmd)
-            except (viCommandRejected, viDataException) as ex:
-                # the heating refused or sent an undecodable value for this command only;
-                # report it and go on with the others
-                reponse_json[cmd] = {'command': cmd, 'error': str(ex)}
-                continue
-            reponse_json[cmd] = {
-                'command': cmd,
-                'raw': vd.value,
-                'unit': vd.unit,
-                'value': f'{vd.value}{vd.unit}'
-            }
-        if ENERGY_BALANCE_COMMAND in VC_CONFIG.get_commands():
-            try:
-                reponse_json.update(week_energy_entries(vo.read_current_week_energy()))
-            except (viCommandRejected, viDataException) as ex:
-                reponse_json['EnergieWoche'] = {'command': 'EnergieWoche', 'error': str(ex)}
-        return jsonify(reponse_json), 200
+        with heating() as vo:
+            reponse_json = {}
+            for cmd, vc in VC_CONFIG.get_commands().items():
+                # function calls need arguments and cannot be read, see /energy
+                if vc.access_mode == 'X':
+                    continue
+                try:
+                    vd = vo.execute_read_command(cmd)
+                except (viCommandRejected, viDataException) as ex:
+                    # the heating refused or sent an undecodable value for this command only;
+                    # report it and go on with the others
+                    reponse_json[cmd] = {'command': cmd, 'error': str(ex)}
+                    continue
+                reponse_json[cmd] = read_entry(cmd, vd)
+            if ENERGY_BALANCE_COMMAND in VC_CONFIG.get_commands():
+                try:
+                    reponse_json.update(week_energy_entries(vo.read_current_week_energy()))
+                except (viCommandRejected, viDataException) as ex:
+                    reponse_json['EnergieWoche'] = {'command': 'EnergieWoche', 'error': str(ex)}
     except Exception as ex:
-        return jsonify({'message':'No connection to viessmann device', 'status': 'error', 'exception': str(ex)}), 503
+        return _unavailable(ex)
+    return jsonify(reponse_json), 200
+
 
 @app.route(f'{basepath}commands', methods=['GET'])
 def get_command_list():
@@ -95,21 +145,14 @@ def get_command_list():
 
 @app.route(f'{basepath}command/<command>', methods=['GET'])
 def get_command(command):
+    if not command in VC_CONFIG.get_commands().keys():
+        return jsonify(error_cmd_not_found), 404
     try:
-        if not command in VC_CONFIG.get_commands().keys():
-            return jsonify(error_cmd_not_found), 404
-        vo = viControl()
-        vo.initialize_communication()
-        vd = vo.execute_read_command(command_name=command)
-        response = {
-            'command':command,
-            'value':f'{vd.value}{vd.unit}',
-            'unit':vd.unit,
-            'raw':vd.value
-        }
-        return jsonify(response), 200
+        with heating() as vo:
+            vd = vo.execute_read_command(command_name=command)
     except Exception as ex:
-        return jsonify({'message':'No connection to viessmann device', 'status': 'error', 'exception': str(ex)}), 503
+        return _unavailable(ex)
+    return jsonify(read_entry(command, vd)), 200
 
 
 def _error(message, http_code):
@@ -124,6 +167,7 @@ def put_command(command):
     options of the data type) before anything is sent to the heating. Then the current
     value is read; the write telegram is only sent if it differs, and the result is read back.
     Response: changed = false if the heating already had the value.
+    503 with status 'busy': another request used the interface, nothing was written.
     """
     if not VC_CONFIG.get_api_write_enabled():
         return _error('Writing is disabled (api_write_enabled in viConfig.json)', 403)
@@ -142,11 +186,10 @@ def put_command(command):
     except viValueException as ex:
         return _error(str(ex), 400)
     try:
-        vo = viControl()
-        vo.initialize_communication()
-        result = vo.write_if_changed(command, value)
+        with heating() as vo:
+            result = vo.write_if_changed(command, value)
     except Exception as ex:
-        return jsonify({'message': 'Writing to viessmann device failed', 'status': 'error', 'exception': str(ex)}), 503
+        return _unavailable(ex, 'Writing to viessmann device failed')
     response = {
         'command': command,
         'value': result.current.value,
@@ -167,11 +210,11 @@ def put_command(command):
 def get_energy_week():
     """Energy of the current week so far, formatted like /commands/all (see week_energy_entries)."""
     try:
-        vo = viControl()
-        vo.initialize_communication()
-        return jsonify(week_energy_entries(vo.read_current_week_energy())), 200
+        with heating() as vo:
+            week = vo.read_current_week_energy()
     except Exception as ex:
-        return jsonify({'message': 'No connection to viessmann device', 'status': 'error', 'exception': str(ex)}), 503
+        return _unavailable(ex)
+    return jsonify(week_energy_entries(week)), 200
 
 
 @app.route(f'{basepath}energy', methods=['GET'])
@@ -185,12 +228,11 @@ def get_energy(weekday=None):
     if weekday is not None and not 0 <= weekday <= 6:
         return jsonify({'message': 'weekday must be 0 (Monday) to 6 (Sunday)', 'status': 'error'}), 400
     try:
-        vo = viControl()
-        vo.initialize_communication()
-        vd = vo.read_energy_balance(weekday)
-        return jsonify(vd.value), 200
+        with heating() as vo:
+            vd = vo.read_energy_balance(weekday)
     except Exception as ex:
-        return jsonify({'message': 'No connection to viessmann device', 'status': 'error', 'exception': str(ex)}), 503
+        return _unavailable(ex)
+    return jsonify(vd.value), 200
 
 
 if __name__ == "__main__":

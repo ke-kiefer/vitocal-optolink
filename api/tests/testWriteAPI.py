@@ -16,7 +16,7 @@ from unittest.mock import patch, MagicMock
 import pyvcontrol.viAPI as api
 from pyvcontrol.viCommand import viCommand
 from pyvcontrol.viControl import viControl, viValueException, viCommandRejected, viControlException, ctrlcode
-from pyvcontrol.viControl import WeekEnergy
+from pyvcontrol.viControl import WeekEnergy, viControlBusy, viSerial, control_set
 from pyvcontrol.viData import viData
 from pyvcontrol.viTelegram import viTelegram
 from tests.testWO1C import MockViSerial, response
@@ -136,8 +136,15 @@ class TestWriteAPI(unittest.TestCase):
         self.assertRejected('SolltempWarmwasser', {'wert': 45}, 400)
 
     def test_number_without_limits_is_blocked(self):
-        msg = self.assertRejected('Hysterese_Vorlauf_lowerLimit', {'value': 2.0}, 400)['message']
-        self.assertIn('min_value/max_value', msg)
+        vc = viCommand('Test', 'IU10', '7304', 2, access_mode='RW')
+        with self.assertRaises(viValueException) as ctx:
+            viControl.validate_write(vc, 2.0)
+        self.assertIn('min_value/max_value', str(ctx.exception))
+
+    def test_hysteresis_is_read_only(self):
+        # no limits known from the service manual yet, so not writable
+        self.assertRejected('Hysterese_Vorlauf_lowerLimit', {'value': 2.0}, 403)
+        self.assertRejected('Hysterese_Vorlauf_upperLimit', {'value': 4.0}, 403)
 
     def test_heating_curve_out_of_range(self):
         self.assertRejected('RaumtempSollHK1', {'value': 31}, 400)
@@ -268,6 +275,114 @@ class TestValidateWrite(unittest.TestCase):
     def test_limits_are_stored(self):
         vc = viCommand('Test', 'IS10', '6000', 2, min_value=10, max_value=60)
         self.assertEqual((vc.min_value, vc.max_value, vc.length), (10, 60, 2))
+
+
+class TestSerialLock(unittest.TestCase):
+    """Only one request may use the Optolink interface at a time."""
+
+    def setUp(self):
+        self.lock = viSerial._viessmann_lock
+
+    def assertLockFree(self):
+        self.assertTrue(self.lock.acquire(blocking=False), 'lock must be released')
+        self.lock.release()
+
+    def test_busy_interface_raises(self):
+        self.lock.acquire()
+        try:
+            with self.assertRaises(viControlBusy):
+                viSerial(control_set, 'port', lock_timeout=0.01).connect()
+        finally:
+            self.lock.release()
+
+    def test_port_error_releases_lock(self):
+        vs = viSerial(control_set, 'port', lock_timeout=0.01)
+        vs._serial = MagicMock()
+        vs._serial.open.side_effect = OSError('no such device')
+        with self.assertRaises(viControlException) as ctx:
+            vs.connect()
+        self.assertNotIsInstance(ctx.exception, viControlBusy)
+        self.assertLockFree()
+
+    def test_disconnect_twice(self):
+        vs = viSerial(control_set, 'port', lock_timeout=0.01)
+        vs._serial = MagicMock()
+        vs.connect()
+        vs.disconnect()
+        vs.disconnect()  # used to release the lock a second time (RuntimeError)
+        self.assertLockFree()
+
+    def test_disconnect_without_connect(self):
+        viSerial(control_set, 'port', lock_timeout=0.01).disconnect()
+        self.assertLockFree()
+
+    def test_close_releases_lock(self):
+        vs = viSerial(control_set, 'port', lock_timeout=0.01)
+        vs._serial = MagicMock()
+        with patch('pyvcontrol.viControl.viSerial', return_value=vs):
+            with viControl():
+                self.assertFalse(self.lock.acquire(blocking=False))
+        self.assertLockFree()
+
+
+class TestBusyAPI(unittest.TestCase):
+    """Another request holds the interface: 503 with status busy, nothing is sent."""
+
+    def assertBusy(self, r):
+        self.assertEqual(r.status_code, 503, r.get_json())
+        self.assertEqual(r.get_json()['status'], 'busy')
+        self.assertEqual(r.headers['Retry-After'], str(api.BUSY_RETRY_AFTER))
+
+    def test_read_all_while_busy(self):
+        with patch.object(api, 'viControl', side_effect=viControlBusy('Optolink interface busy')):
+            self.assertBusy(api.app.test_client().get(f'{api.basepath}commands/all'))
+
+    def test_write_while_busy(self):
+        # real lock, held by a "running" /commands/all
+        lock = viSerial._viessmann_lock
+        lock.acquire()
+        try:
+            with patch.object(api.VC_CONFIG, 'get_serial_lock_timeout', return_value=0.01):
+                r = api.app.test_client().put(f'{api.basepath}command/SolltempWarmwasser', json={'value': 45.0})
+        finally:
+            lock.release()
+        self.assertBusy(r)
+
+    def test_other_errors_are_not_busy(self):
+        with patch.object(api, 'viControl', side_effect=viControlException('Could not open port')):
+            r = api.app.test_client().get(f'{api.basepath}status')
+        self.assertEqual(r.status_code, 503)
+        self.assertEqual(r.get_json()['status'], 'error')
+        self.assertNotIn('Retry-After', r.headers)
+
+
+class TestInfoAPI(unittest.TestCase):
+
+    def test_info(self):
+        vo = MagicMock()
+        vo.read_device_info.return_value = viData.create('DI', bytes.fromhex('204c041900010203'))
+        with patch.object(api, 'viControl', return_value=vo):
+            r = api.app.test_client().get(f'{api.basepath}info')
+        self.assertEqual(r.status_code, 200)
+        data = r.get_json()
+        self.assertEqual(data['device']['device_id'], '204C')
+        self.assertEqual(data['device']['data_point_list'], 'CU401B_A')
+        self.assertIs(data['api']['write_enabled'], api.VC_CONFIG.get_api_write_enabled())
+        vo.close.assert_called_once()
+
+    def test_info_not_in_command_list(self):
+        names = [c['name'] for c in api.app.test_client().get(f'{api.basepath}commands').get_json()]
+        self.assertNotIn('Geraetekennung', names)
+
+
+class TestInvalidValue(unittest.TestCase):
+
+    def test_invalid_sensor_has_no_value(self):
+        vo = MagicMock()
+        vo.execute_read_command.return_value = viData.create('IS10S', b'\x00\x00\x46')
+        with patch.object(api, 'viControl', return_value=vo):
+            data = api.app.test_client().get(f'{api.basepath}command/TempSauggas').get_json()
+        self.assertEqual((data['raw'], data['value']), (None, None))
 
 
 if __name__ == '__main__':

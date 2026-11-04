@@ -63,7 +63,8 @@ class TestViControl(unittest.TestCase):
 
     @patch('pyvcontrol.viControl.viSerial', return_value=MockViSerial())
     def test_exec_write_command(self, mock1):
-        mock1.return_value.source = ctrlcode['acknowledge'] + bytes.fromhex('41 07 01 01 01 0d 02 19 00 7e')
+        # write confirmation for 0x6000, 2 bytes
+        mock1.return_value.source = ctrlcode['acknowledge'] + bytes.fromhex('41 05 01 02 60 00 02 6a')
         vc = viControl()
         vc.execute_write_command('SolltempWarmwasser', 35)
 

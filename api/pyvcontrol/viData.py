@@ -40,10 +40,12 @@ class viData(bytearray):
     # BA    : Betriebsart
     # ES    : Errorset
     # DT    : Devicetype
+    # DI    : Device identification (8 bytes at 0x00F8)
     # IS10  : Int signed, base 10 (i.e. 1 digit fixed point)
     # IS10S : Int signed, base 10, followed by a status byte (WO1C "...MitStatus" records)
     # IU10  : Int unsigned, base 10 (i.e. 1 digit fixed point)
     # IUNON : Int unsigned, no base
+    # IUNONS: Int unsigned, no base, followed by a status byte (WO1C DkkProzMitStatus)
     # IU3600: Int unsigned, base 3600 (i.e. hours & seconds)
     # OO    : On Off,
     # RT    : Return Type
@@ -109,9 +111,10 @@ class viData(bytearray):
         # select data type object based on type
         # args are passed as such to the constructor of the function
         logging.debug(f'Data factory: request to produce Data type {datatype} with args {args}')
-        datatype_object = {'BA': viDataBA, 'DT': viDataDT, 'IS10': viDataIS10, 'IS10S': viDataIS10S,
+        datatype_object = {'BA': viDataBA, 'DT': viDataDT, 'DI': viDataDI, 'IS10': viDataIS10, 'IS10S': viDataIS10S,
                            'IU10': viDataIU10,
-                           'IU3600': viDataIU3600, 'IUNON': viDataIUNON, 'RT': viDataRT, 'OO': viDataOO,
+                           'IU3600': viDataIU3600, 'IUNON': viDataIUNON, 'IUNONS': viDataIUNONS,
+                           'RT': viDataRT, 'OO': viDataOO,
                            'ES': viDataES, 'F_E': viDataEnergy,
                            }
         if datatype in datatype_object.keys():
@@ -325,30 +328,27 @@ class viDataIS10(viData):
         return int.from_bytes(self, 'little', signed=True) / 10
 
 
-class viDataIS10S(viData):
-    """Signed fixed-point value (1 decimal) followed by one status byte.
+class viDataWithStatus(viData):
+    """Base for WO1C records <value, little endian><status>, read-only.
 
-    The WO1C stores many values as records <value, little endian><status>, e.g.
-    SensorTempMitStatus (0x01C0-0x01F9) and DkkTempMitStatus / DkkDrueckeMitStatus
-    (0xB400-0xB4FF). Read them with the full record length (usually 3 bytes); the
-    controller rejects shorter reads of 0x01Cx.
+    The WO1C stores many values as such records, e.g. SensorTempMitStatus (0x01C0-0x01F9),
+    DkkTempMitStatus / DkkDrueckeMitStatus (0xB400-0xB41F) and DkkProzMitStatus
+    (0xB420-0xB42F). Read them with the full record length including the status byte;
+    the controller rejects shorter reads of 0x01Cx.
 
     Status byte: low nibble 0 means the value is valid (seen: 0x00, 0x40, 0x80),
     low nibble 6 means the sensor is not available (seen: 0x06, 0x46, 0x86).
     value is None while the status marks the value as invalid.
     """
-    # unit = {'code': 'IS10S', 'description': 'INT signed 10 with status byte', 'unit': ''}
-
-    def __init__(self, value=b'\x00\x00\x00', unit=''):
-        super().__init__(value, unit)
+    code = ''
 
     def _create_from_raw(self, value):
         if len(value) < 2:
-            raise viDataException(f'IS10S needs value and status byte, received {value.hex()}')
+            raise viDataException(f'{self.code} needs value and status byte, received {value.hex()}')
         super()._create_from_raw(value)
 
     def _create_from_value(self, value):
-        raise viDataException('IS10S values are read-only.')
+        raise viDataException(f'{self.code} values are read-only.')
 
     @property
     def status(self) -> int:
@@ -362,7 +362,92 @@ class viDataIS10S(viData):
     def value(self):
         if not self.valid:
             return None
-        return int.from_bytes(self[:-1], 'little', signed=True) / 10
+        return self._decode(bytes(self[:-1]))
+
+    def _decode(self, value_bytes):
+        raise NotImplementedError
+
+
+class viDataIS10S(viDataWithStatus):
+    """Signed fixed-point value (1 decimal) followed by one status byte, e.g. 0x01C1, 0xB410."""
+    # unit = {'code': 'IS10S', 'description': 'INT signed 10 with status byte', 'unit': ''}
+    code = 'IS10S'
+
+    def __init__(self, value=b'\x00\x00\x00', unit=''):
+        super().__init__(value, unit)
+
+    def _decode(self, value_bytes):
+        return int.from_bytes(value_bytes, 'little', signed=True) / 10
+
+
+class viDataIUNONS(viDataWithStatus):
+    """Unsigned integer followed by one status byte.
+
+    Used for DkkProzMitStatus 0xB420-0xB424 (Vitosoft: Byte value + Byte Sensor-Status),
+    e.g. 0xB421 Drehzahl Sekundaerpumpe: 64 00 = 100 %, status 0x00.
+    """
+    # unit = {'code': 'IUNONS', 'description': 'INT unsigned non with status byte', 'unit': ''}
+    code = 'IUNONS'
+
+    def __init__(self, value=b'\x00\x00', unit=''):
+        super().__init__(value, unit)
+
+    def _decode(self, value_bytes):
+        return int.from_bytes(value_bytes, 'little', signed=False)
+
+
+class viDataDI(viData):
+    """Device identification, 8 bytes at 0x00F8.
+
+    Bytes: group ident (0xF8), device ident (0xF9), hardware index (0xFA), software index (0xFB),
+    protocol version LDA (0xFC), protocol version RDA (0xFD), developer version high/low (0xFE/0xFF).
+    The first two bytes give the device id, e.g. 20 4C = 0x204C.
+    """
+    # unit = {'code': 'DI', 'description': 'Device identification', 'unit': ''}
+    LENGTH = 8
+
+    # Vitosoft data point lists of the Vitotronic 200 WO1x heat pump controllers
+    # (Devices.csv of github.com/philippoo66/ViessData21)
+    device_lists = {
+        0x2046: ('VBC700_BW_WW', 'Vitocal-G'),
+        0x2047: ('VBC700_AW', 'Vitocal-A'),
+        0x2048: ('V200WO1A', 'Vitocal-G mit Vitotronic 200 (Typ WO1A) (ab 08/2010)'),
+        0x2049: ('VBC702_AW', 'Vitocal 3xx mit Vitotronic 200 (Typ WO1A) (ab 08/2010)'),
+        0x204A: ('VBC702_S', 'Vitocal 200-S mit Vitotronic 200 (Typ WO1A) (ab 08/2010)'),
+        0x204B: ('CU401B_G', 'Vitocal xxx-G mit Vitotronic 200 (Typ WO1C) (ab 04/2012)'),
+        0x204C: ('CU401B_A', 'Vitocal xxx-A mit Vitotronic 200 (Typ WO1C) (ab 04/2012)'),
+        0x204D: ('CU401B_S', 'Vitocal xxx-S mit Vitotronic 200 (Typ WO1C) (ab 04/2012)'),
+    }
+
+    def __init__(self, value=bytes(8), unit=''):
+        super().__init__(value, unit)
+
+    def _create_from_raw(self, value):
+        if len(value) != self.LENGTH:
+            raise viDataException(f'Device identification needs {self.LENGTH} bytes, received {value.hex()}')
+        super()._create_from_raw(value)
+
+    def _create_from_value(self, value):
+        raise viDataException('Device identification is read-only.')
+
+    @property
+    def device_id(self) -> int:
+        return int.from_bytes(self[0:2], 'big')
+
+    @property
+    def value(self) -> dict:
+        data_point_list, description = self.device_lists.get(self.device_id, (None, None))
+        return {
+            'device_id': f'{self.device_id:04X}',
+            'data_point_list': data_point_list,
+            'description': description,
+            'hardware_index': self[2],
+            'software_index': self[3],
+            'protocol_version_lda': self[4],
+            'protocol_version_rda': self[5],
+            'developer_version': f'{self[6]:02X}{self[7]:02X}',
+            'raw': self.hex(),
+        }
 
 
 class viDataIU10(viData):

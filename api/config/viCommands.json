@@ -105,7 +105,7 @@
         "measurement": "percentage",
         "address": "B421",
         "length": 2,
-        "data_type": "IUNON",
+        "data_type": "IUNONS",
         "access_mode": "R",
         "active": true
     },
@@ -191,7 +191,7 @@
         "measurement": "percentage",
         "address": "B420",
         "length": 2,
-        "data_type": "IUNON",
+        "data_type": "IUNONS",
         "access_mode": "R",
         "active": true
     },
@@ -201,7 +201,7 @@
         "measurement": "percentage",
         "address": "B422",
         "length": 2,
-        "data_type": "IUNON",
+        "data_type": "IUNONS",
         "access_mode": "R",
         "active": true
     },
@@ -211,7 +211,7 @@
         "measurement": "percentage",
         "address": "B423",
         "length": 2,
-        "data_type": "IUNON",
+        "data_type": "IUNONS",
         "access_mode": "R",
         "active": true
     },
@@ -221,7 +221,7 @@
         "measurement": "percentage",
         "address": "B424",
         "length": 2,
-        "data_type": "IUNON",
+        "data_type": "IUNONS",
         "access_mode": "R",
         "active": true
     },
@@ -406,7 +406,7 @@
         "address": "7304",
         "length": 2,
         "data_type": "IU10",
-        "access_mode": "RW",
+        "access_mode": "R",
         "active": true
     },
     {
@@ -416,7 +416,7 @@
         "address": "7313",
         "length": 2,
         "data_type": "IU10",
-        "access_mode": "RW",
+        "access_mode": "R",
         "active": true
     }
 ]

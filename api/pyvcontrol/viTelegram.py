@@ -152,8 +152,9 @@ class viTelegram(bytearray):
         return next(key for key, value in self.tTypes.items() if value == self.tType)
 
     @classmethod
-    def from_bytes(cls, b: bytearray):
+    def from_bytes(cls, b: bytearray, vc: viCommand = None):
         # parses a byte array and returns the corresponding telegram with properties vicmd etc.
+        # vc: the command that was sent; without it the command is looked up by address in viCommands.json
         # when parsing a response telegram, the first byte (ACK Acknowledge) must be stripped first
         # Telegram bytes are [0:4]->header, [4:6]->command code, [6]->payload length, [7:-2]-> payload, [-1]:-> checksum
         # header bytes are [0]-> Startbyte, [1]:total value byte length,[2]: type, [3] mode
@@ -169,7 +170,14 @@ class viTelegram(bytearray):
         header = b[0:4]
         logging.debug(
             f'Header: {header.hex()}, tType={header[2:3].hex()}, tMode={header[3:4].hex()}, payload={b[7:-1].hex()}')
-        vicmd = VC_CONFIG.get_command_from_bytes(b[4:6])
+        if vc is None:
+            vicmd = VC_CONFIG.get_command_from_bytes(b[4:6])
+        elif bytes(b[4:6]) != bytes(vc[0:2]):
+            raise viTelegramException(
+                f'Response for address {bytes(b[4:6]).hex()} does not match request {vc.name} ({vc.address})')
+        else:
+            # works for addresses that are not in viCommands.json, e.g. 0x00F8
+            vicmd = vc
         vt = viTelegram(vicmd, tType=header[2:3], tMode=header[3:4], payload=b[7:-1])
         return vt
 

@@ -106,6 +106,79 @@ class TestStatusRecords(unittest.TestCase):
             viData.create('IS10S', 21.5)
 
 
+class TestPercentWithStatus(unittest.TestCase):
+    # DkkProzMitStatus 0xB420-0xB424: 1 byte value + 1 byte status
+
+    def test_value_from_log(self):
+        # log: 0xB421 Sekundaerpumpe 64 00 = 100 %
+        self.assertEqual(decode('41070101b42102640044', 'Sekundaerpumpe').value, 100)
+
+    def test_status_byte_is_not_part_of_the_value(self):
+        # as plain 2-byte IUNON this was 0x4064 = 16484
+        self.assertEqual(viData.create('IUNON', b'\x64\x40').value, 16484)
+        self.assertEqual(viData.create('IUNONS', b'\x64\x40').value, 100)
+
+    def test_sensor_not_available(self):
+        self.assertIsNone(viData.create('IUNONS', b'\x00\x06').value)
+
+    def test_commands_use_status_type(self):
+        for name in ('Primaerquelle', 'Sekundaerpumpe', 'Warmwasserpumpe', 'Verdichter', 'Expansionsventil'):
+            vc = VC_CONFIG.get_command(name)
+            self.assertEqual((vc.type, vc.length), ('IUNONS', 2), name)
+
+    def test_read_only(self):
+        with self.assertRaises(viDataException):
+            viData.create('IUNONS', 50)
+
+
+class TestDeviceInfo(unittest.TestCase):
+    # 0x00F8 of the Vitocal 200-A: 20 4C 04 19 ... (device id 204C, hardware index 4, software index 0x19)
+    RAW = bytes.fromhex('204c041900010203')
+
+    def test_decode(self):
+        info = viData.create('DI', self.RAW).value
+        self.assertEqual(info['device_id'], '204C')
+        self.assertEqual(info['data_point_list'], 'CU401B_A')
+        self.assertIn('WO1C', info['description'])
+        self.assertEqual((info['hardware_index'], info['software_index']), (4, 0x19))
+        self.assertEqual((info['protocol_version_lda'], info['protocol_version_rda']), (0, 1))
+        self.assertEqual(info['developer_version'], '0203')
+        self.assertEqual(info['raw'], '204c041900010203')
+
+    def test_unknown_device(self):
+        info = viData.create('DI', bytes.fromhex('20cb1fc900000114')).value
+        self.assertEqual(info['device_id'], '20CB')
+        self.assertIsNone(info['data_point_list'])
+
+    def test_needs_eight_bytes(self):
+        with self.assertRaises(viDataException):
+            viData.create('DI', b'\x20\x4c')
+
+    def test_read_from_heating(self):
+        # 0x00F8 is not in viCommands.json; the response is decoded with the sent command
+        serial = MockViSerial(ctrlcode['acknowledge'] + response(0x01, '00f8', 8, self.RAW))
+        with patch('pyvcontrol.viControl.viSerial', return_value=serial):
+            info = viControl().read_device_info().value
+        self.assertEqual(info['device_id'], '204C')
+        self.assertTrue(bytes(serial.sink).startswith(bytes.fromhex('41 05 00 01 00 f8 08 06')))
+
+
+class TestResponseAddress(unittest.TestCase):
+    def test_response_for_other_address_is_rejected(self):
+        # request 0x0101, answer for 0x010D: the stream is out of step, do not decode it as 0x0101
+        serial = MockViSerial(ctrlcode['acknowledge'] + response(0x01, '010d', 2, b'\xc9\x01'))
+        with patch('pyvcontrol.viControl.viSerial', return_value=serial):
+            with self.assertRaises(Exception) as ctx:
+                viControl().execute_read_command('Aussentemperatur')
+        self.assertIn('does not match', str(ctx.exception))
+
+    def test_shared_address_uses_sent_command(self):
+        # 0x6000 is defined twice (WWSollTemperatur R, SolltempWarmwasser RW)
+        serial = MockViSerial(ctrlcode['acknowledge'] + response(0x01, '6000', 2, b'\xc2\x01'))
+        with patch('pyvcontrol.viControl.viSerial', return_value=serial):
+            self.assertEqual(viControl().execute_read_command('SolltempWarmwasser').value, 45.0)
+
+
 class TestOperatingMode(unittest.TestCase):
     def test_known_mode_from_log(self):
         self.assertEqual(decode('41060101b0000102bb', 'Betriebsmodus').value, 'HEATING_WW')

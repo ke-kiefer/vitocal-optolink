@@ -53,5 +53,10 @@ class viConfig:
     def get_api_write_enabled(self) -> bool:
         """True if the REST API may write to the heating (viConfig.json: api_write_enabled)."""
         return self._config.get('api_write_enabled', False) is True
+
+    def get_serial_lock_timeout(self) -> float:
+        """Seconds a request waits for another one to release the Optolink interface
+        (viConfig.json: serial_lock_timeout, default 30). /commands/all can take several seconds."""
+        return float(self._config.get('serial_lock_timeout', 30))
         
 VC_CONFIG = viConfig()

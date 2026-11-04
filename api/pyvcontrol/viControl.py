@@ -19,6 +19,7 @@
 
 
 from .viTelegram import viTelegram
+from .viCommand import viCommand
 from .viData import viData, viDataException
 from .viConfig import VC_CONFIG
 import logging
@@ -66,6 +67,18 @@ class viCommandRejected(viControlException):
 
     The connection itself is fine; other commands can still be sent.
     """
+
+
+class viControlBusy(viControlException):
+    """The Optolink interface is used by another request (serial lock not free in time).
+
+    Nothing was sent to the heating; the request can be repeated later.
+    """
+
+
+# Device identification, 8 bytes at 0x00F8 (see viDataDI). Not in viCommands.json on purpose:
+# it is not a measurement and must not show up in /commands/all.
+DEVICE_INFO_COMMAND = viCommand('Geraetekennung', 'DI', '00F8', 8)
 
 
 @dataclass
@@ -116,13 +129,26 @@ class WeekEnergy:
 class viControl:
     # class to connect to viControl heating directly via Optolink
     def __init__(self):
+        """Opens the serial port. Raises viControlBusy if another request holds it."""
+        self.is_initialized = False
         self.vs = viSerial(control_set, VC_CONFIG.get_device())
         self.vs.connect()
-        self.is_initialized = False
+
+    def close(self):
+        """Releases serial port and lock. Safe to call more than once."""
+        vs = getattr(self, 'vs', None)
+        if vs is not None:
+            vs.disconnect()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        self.close()
 
     def __del__(self):
-        # destructor, releases serial port
-        self.vs.disconnect()
+        # fallback if close() was not called
+        self.close()
 
     def execute_read_command(self, command_name) -> viData:
         """ sends a read command and gets the response."""
@@ -191,6 +217,10 @@ class viControl:
         vc = VC_CONFIG.get_command(command_name)
         return self.execute_command(vc, 'call', payload=payload)
 
+    def read_device_info(self) -> viData:
+        """Reads the device identification at 0x00F8, see viDataDI.value."""
+        return self.execute_command(DEVICE_INFO_COMMAND, 'read')
+
     def read_energy_balance(self, weekday: Optional[int] = None) -> viData:
         """Reads the weekly energy balance of a WO1C via function call 0xB800.
 
@@ -246,7 +276,7 @@ class viControl:
 
         # Receive response and evaluate data
         vr = self.vs.read(vt.response_length)  # receive response
-        vt = viTelegram.from_bytes(vr)
+        vt = viTelegram.from_bytes(vr, vc)
         logging.debug(f'Requested {vt.response_length} bytes. Received telegram {vr.hex()}')
         # acknowledge every complete telegram, also error responses, so the next request starts clean
         self.vs.send(ctrlcode['acknowledge'])
@@ -311,45 +341,51 @@ class viSerial():
     _viessmann_lock = Lock()
 
     # viControl socket: implement raw communication
-    def __init__(self, control_set, port):
+    def __init__(self, control_set, port, lock_timeout=None):
         self._connected = False
         self._control_set = control_set
         self._serial_port = port
         self._serial = serial.Serial()
+        # seconds to wait for another request to release the interface
+        self._lock_timeout = VC_CONFIG.get_serial_lock_timeout() if lock_timeout is None else lock_timeout
 
     def connect(self):
-        # setup serial connection
-        # if not connected, try to acquire lock
+        """Acquires the lock and opens the serial port.
+
+        Raises viControlBusy if the lock is not free within the lock timeout and
+        viControlException if the port cannot be opened. In both cases the lock is not held.
+        """
         if self._connected:
-            # do nothing
             logging.debug('Connect: Already connected')
             return
-        if self._viessmann_lock.acquire(timeout=10):
-            try:
-                # initialize serial connection
-                logging.debug('Connecting ...')
-                self._serial.baudrate = self._control_set['Baudrate']
-                self._serial.parity = self._control_set['Parity']
-                self._serial.bytesize = self._control_set['Bytesize']
-                self._serial.stopbits = self._control_set['Stopbits']
-                self._serial.port = self._serial_port
-                self._serial.timeout = 0.25  # read method will try 10 times -> 2.5s max waiting time
-                self._serial.open()
-                self._connected = True
-                logging.debug('Connected to {}'.format(self._serial_port))
-            except Exception as e:
-                logging.error('Could not connect to {}; Error: {}'.format(self._serial_port, e))
-                self._viessmann_lock.release()
-                self._connected = False
-        else:
-            logging.error('Could not acquire lock')
+        if not self._viessmann_lock.acquire(timeout=self._lock_timeout):
+            logging.warning(f'Optolink busy: lock not free after {self._lock_timeout}s')
+            raise viControlBusy(f'Optolink interface busy, lock not free after {self._lock_timeout}s')
+        try:
+            logging.debug('Connecting ...')
+            self._serial.baudrate = self._control_set['Baudrate']
+            self._serial.parity = self._control_set['Parity']
+            self._serial.bytesize = self._control_set['Bytesize']
+            self._serial.stopbits = self._control_set['Stopbits']
+            self._serial.port = self._serial_port
+            self._serial.timeout = 0.25  # read method will try 10 times -> 2.5s max waiting time
+            self._serial.open()
+        except Exception as e:
+            self._viessmann_lock.release()
+            logging.error('Could not connect to {}; Error: {}'.format(self._serial_port, e))
+            raise viControlException(f'Could not open {self._serial_port}: {e}') from e
+        self._connected = True
+        logging.debug('Connected to {}'.format(self._serial_port))
 
     def disconnect(self):
-        # release serial line and lock
-        self._serial.close()
-        self._serial = None
-        self._viessmann_lock.release()
+        """Closes the serial port and releases the lock. Does nothing if not connected."""
+        if not self._connected:
+            return
         self._connected = False
+        try:
+            self._serial.close()
+        finally:
+            self._viessmann_lock.release()
         logging.debug('Disconnected from viControl')
 
     def send(self, packet):
