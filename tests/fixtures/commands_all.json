@@ -1,0 +1,326 @@
+{
+  "ArbeitszahlWoche_Gesamt": {
+    "command": "ArbeitszahlWoche_Gesamt",
+    "measurement": "performance_factor",
+    "raw": 3.34,
+    "state_class": "measurement",
+    "unit": "",
+    "value": "3.34",
+    "week": 45,
+    "week_start": "2026-11-02"
+  },
+  "ArbeitszahlWoche_Heizen": {
+    "command": "ArbeitszahlWoche_Heizen",
+    "measurement": "performance_factor",
+    "raw": 3.61,
+    "state_class": "measurement",
+    "unit": "",
+    "value": "3.61",
+    "week": 45,
+    "week_start": "2026-11-02"
+  },
+  "ArbeitszahlWoche_WW": {
+    "command": "ArbeitszahlWoche_WW",
+    "measurement": "performance_factor",
+    "raw": 1.53,
+    "state_class": "measurement",
+    "unit": "",
+    "value": "1.53",
+    "week": 45,
+    "week_start": "2026-11-02"
+  },
+  "Aussentemperatur": {
+    "command": "Aussentemperatur",
+    "raw": 3.4,
+    "unit": "°C",
+    "value": "3.4°C"
+  },
+  "Betriebsmodus": {
+    "command": "Betriebsmodus",
+    "raw": "HEATING_WW",
+    "unit": "",
+    "value": "HEATING_WW"
+  },
+  "DruckHeissgas": {
+    "command": "DruckHeissgas",
+    "raw": 8.9,
+    "unit": "bar",
+    "value": "8.9bar"
+  },
+  "DruckSauggas": {
+    "command": "DruckSauggas",
+    "raw": 8.5,
+    "unit": "bar",
+    "value": "8.5bar"
+  },
+  "EHeizung_Stufe1": {
+    "command": "EHeizung_Stufe1",
+    "raw": 0,
+    "unit": "",
+    "value": "0"
+  },
+  "EHeizung_Stufe2": {
+    "command": "EHeizung_Stufe2",
+    "raw": 0,
+    "unit": "",
+    "value": "0"
+  },
+  "EnergieWoche_Gesamt_Strom": {
+    "command": "EnergieWoche_Gesamt_Strom",
+    "measurement": "energy",
+    "raw": 37.2,
+    "state_class": "total_increasing",
+    "unit": "kWh",
+    "value": "37.2kWh",
+    "week": 45,
+    "week_start": "2026-11-02"
+  },
+  "EnergieWoche_Gesamt_Waerme": {
+    "command": "EnergieWoche_Gesamt_Waerme",
+    "measurement": "energy",
+    "raw": 124.1,
+    "state_class": "total_increasing",
+    "unit": "kWh",
+    "value": "124.1kWh",
+    "week": 45,
+    "week_start": "2026-11-02"
+  },
+  "EnergieWoche_Heizen_Strom": {
+    "command": "EnergieWoche_Heizen_Strom",
+    "measurement": "energy",
+    "raw": 32.3,
+    "state_class": "total_increasing",
+    "unit": "kWh",
+    "value": "32.3kWh",
+    "week": 45,
+    "week_start": "2026-11-02"
+  },
+  "EnergieWoche_Heizen_Waerme": {
+    "command": "EnergieWoche_Heizen_Waerme",
+    "measurement": "energy",
+    "raw": 116.6,
+    "state_class": "total_increasing",
+    "unit": "kWh",
+    "value": "116.6kWh",
+    "week": 45,
+    "week_start": "2026-11-02"
+  },
+  "EnergieWoche_WW_Strom": {
+    "command": "EnergieWoche_WW_Strom",
+    "measurement": "energy",
+    "raw": 4.9,
+    "state_class": "total_increasing",
+    "unit": "kWh",
+    "value": "4.9kWh",
+    "week": 45,
+    "week_start": "2026-11-02"
+  },
+  "EnergieWoche_WW_Waerme": {
+    "command": "EnergieWoche_WW_Waerme",
+    "measurement": "energy",
+    "raw": 7.5,
+    "state_class": "total_increasing",
+    "unit": "kWh",
+    "value": "7.5kWh",
+    "week": 45,
+    "week_start": "2026-11-02"
+  },
+  "Expansionsventil": {
+    "command": "Expansionsventil",
+    "raw": 0,
+    "unit": "%",
+    "value": "0%"
+  },
+  "FaktorEnergiebilanz": {
+    "command": "FaktorEnergiebilanz",
+    "raw": 1,
+    "unit": "",
+    "value": "1"
+  },
+  "HKLNeigung": {
+    "command": "HKLNeigung",
+    "raw": 0.3,
+    "unit": "",
+    "value": "0.3"
+  },
+  "HKLNiveau": {
+    "command": "HKLNiveau",
+    "raw": -4.0,
+    "unit": "°C",
+    "value": "-4.0°C"
+  },
+  "Heizenergie": {
+    "command": "Heizenergie",
+    "raw": 2191.8,
+    "unit": "kWh",
+    "value": "2191.8kWh"
+  },
+  "Heizwaerme": {
+    "command": "Heizwaerme",
+    "raw": 7603.9,
+    "unit": "kWh",
+    "value": "7603.9kWh"
+  },
+  "Hysterese_Vorlauf_lowerLimit": {
+    "command": "Hysterese_Vorlauf_lowerLimit",
+    "raw": 2.0,
+    "unit": "°C",
+    "value": "2.0°C"
+  },
+  "Hysterese_Vorlauf_upperLimit": {
+    "command": "Hysterese_Vorlauf_upperLimit",
+    "raw": 4.0,
+    "unit": "°C",
+    "value": "4.0°C"
+  },
+  "Jahresarbeitszahl": {
+    "command": "Jahresarbeitszahl",
+    "raw": 3.1,
+    "unit": "",
+    "value": "3.1"
+  },
+  "JahresarbeitszahlHeizen": {
+    "command": "JahresarbeitszahlHeizen",
+    "raw": 3.4,
+    "unit": "",
+    "value": "3.4"
+  },
+  "JahresarbeitszahlWW": {
+    "command": "JahresarbeitszahlWW",
+    "raw": 1.9,
+    "unit": "",
+    "value": "1.9"
+  },
+  "Laufzeit_EHeizung_Stufe1": {
+    "command": "Laufzeit_EHeizung_Stufe1",
+    "raw": 401.4,
+    "unit": "h",
+    "value": "401.4h"
+  },
+  "Laufzeit_EHeizung_Stufe2": {
+    "command": "Laufzeit_EHeizung_Stufe2",
+    "raw": 264.49,
+    "unit": "h",
+    "value": "264.49h"
+  },
+  "Laufzeit_Verdichter": {
+    "command": "Laufzeit_Verdichter",
+    "raw": 9518.49,
+    "unit": "h",
+    "value": "9518.49h"
+  },
+  "Primaerquelle": {
+    "command": "Primaerquelle",
+    "raw": 0,
+    "unit": "%",
+    "value": "0%"
+  },
+  "RaumtempSollHK1": {
+    "command": "RaumtempSollHK1",
+    "raw": 21.0,
+    "unit": "°C",
+    "value": "21.0°C"
+  },
+  "RuecklauftempPrim": {
+    "command": "RuecklauftempPrim",
+    "raw": 2.1,
+    "unit": "°C",
+    "value": "2.1°C"
+  },
+  "RuecklauftempSek": {
+    "command": "RuecklauftempSek",
+    "raw": 25.9,
+    "unit": "°C",
+    "value": "25.9°C"
+  },
+  "Sekundaerpumpe": {
+    "command": "Sekundaerpumpe",
+    "raw": 100,
+    "unit": "%",
+    "value": "100%"
+  },
+  "SolltempWarmwasser": {
+    "command": "SolltempWarmwasser",
+    "raw": 55.0,
+    "unit": "°C",
+    "value": "55.0°C"
+  },
+  "TempHeissgas": {
+    "command": "TempHeissgas",
+    "raw": 36.0,
+    "unit": "°C",
+    "value": "36.0°C"
+  },
+  "TempSauggas": {
+    "command": "TempSauggas",
+    "raw": 21.7,
+    "unit": "°C",
+    "value": "21.7°C"
+  },
+  "Verdichter": {
+    "command": "Verdichter",
+    "raw": 0,
+    "unit": "%",
+    "value": "0%"
+  },
+  "Verdichter_Leistung": {
+    "command": "Verdichter_Leistung",
+    "raw": 0,
+    "unit": "W",
+    "value": "0W"
+  },
+  "VorlauftempPrim": {
+    "command": "VorlauftempPrim",
+    "raw": 3.2,
+    "unit": "°C",
+    "value": "3.2°C"
+  },
+  "VorlauftempSek": {
+    "command": "VorlauftempSek",
+    "raw": 25.9,
+    "unit": "°C",
+    "value": "25.9°C"
+  },
+  "VorlauftempSollHK1": {
+    "command": "VorlauftempSollHK1",
+    "raw": 26.5,
+    "unit": "°C",
+    "value": "26.5°C"
+  },
+  "WWSollTemperatur": {
+    "command": "WWSollTemperatur",
+    "raw": 55.0,
+    "unit": "°C",
+    "value": "55.0°C"
+  },
+  "WWTemperatur_oben": {
+    "command": "WWTemperatur_oben",
+    "raw": 53.6,
+    "unit": "°C",
+    "value": "53.6°C"
+  },
+  "WWeinmal": {
+    "command": "WWeinmal",
+    "raw": "Off",
+    "unit": "",
+    "value": "Off"
+  },
+  "WWenergie12M": {
+    "command": "WWenergie12M",
+    "raw": 486.5,
+    "unit": "kWh",
+    "value": "486.5kWh"
+  },
+  "WWwaerme12M": {
+    "command": "WWwaerme12M",
+    "raw": 931.3,
+    "unit": "kWh",
+    "value": "931.3kWh"
+  },
+  "Warmwasserpumpe": {
+    "command": "Warmwasserpumpe",
+    "raw": 0,
+    "unit": "%",
+    "value": "0%"
+  }
+}

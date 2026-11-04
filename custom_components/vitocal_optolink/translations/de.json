@@ -1,0 +1,82 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Vitocal Optolink",
+        "description": "Adresse der pyvcontrol-REST-API, die per Optolink mit der Wärmepumpe verbunden ist.",
+        "data": {
+          "name": "Name",
+          "host": "Host",
+          "port": "Port",
+          "base_path": "Basispfad",
+          "token": "API-Token"
+        },
+        "data_description": {
+          "name": "Gerätename; daraus entstehen die Entitäts-IDs.",
+          "base_path": "Pfad der API, normalerweise /api/vcontrol/.",
+          "token": "Nur nötig, wenn die API ein Token verlangt (api_auth_mode)."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Token für {name}",
+        "description": "Die API hat das Token abgelehnt. Gib das aktuelle Token der pyvcontrol-API ein.",
+        "data": {
+          "token": "API-Token"
+        }
+      },
+      "reconfigure": {
+        "title": "Verbindung ändern",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "base_path": "Basispfad",
+          "token": "API-Token"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Die API ist nicht erreichbar oder die Wärmepumpe antwortet nicht.",
+      "invalid_auth": "Die API hat das Token abgelehnt.",
+      "busy": "Die Optolink-Schnittstelle ist belegt. In ein paar Sekunden erneut versuchen.",
+      "not_pyvcontrol": "Unter der Adresse antwortet etwas, aber nicht die pyvcontrol-API (kein /info).",
+      "unknown": "Unerwarteter Fehler, siehe Protokoll."
+    },
+    "abort": {
+      "already_configured": "Diese Wärmepumpe ist bereits eingerichtet.",
+      "reauth_successful": "Token aktualisiert.",
+      "reconfigure_successful": "Verbindung aktualisiert.",
+      "wrong_device": "Die API unter dieser Adresse gehört zu einer anderen Wärmepumpe."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Abfrage",
+        "data": {
+          "scan_interval": "Intervall"
+        },
+        "data_description": {
+          "scan_interval": "Sekunden zwischen zwei Abfragen aller Werte. Eine Abfrage dauert etwa 7 Sekunden."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "betriebsmodus": {
+        "state": {
+          "OFF": "Aus",
+          "WW": "Nur Warmwasser",
+          "HEATING_WW": "Heizen und Warmwasser"
+        }
+      },
+      "wweinmal": {
+        "state": {
+          "Off": "Aus",
+          "Manual": "Manuell",
+          "On": "Ein"
+        }
+      }
+    }
+  }
+}

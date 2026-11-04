@@ -1,0 +1,10 @@
+[project]
+name = "ha-vitocal-optolink"
+version = "0.1.0"
+description = "Home Assistant integration for Viessmann Vitocal heat pumps via the pyvcontrol REST API"
+requires-python = ">=3.13"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]

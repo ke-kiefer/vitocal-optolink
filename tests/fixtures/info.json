@@ -1,0 +1,16 @@
+{
+  "api": {
+    "write_enabled": true
+  },
+  "device": {
+    "data_point_list": "CU401B_A",
+    "description": "Vitocal xxx-A mit Vitotronic 200 (Typ WO1C) (ab 04/2012)",
+    "developer_version": "044D",
+    "device_id": "204C",
+    "hardware_index": 4,
+    "protocol_version_lda": 0,
+    "protocol_version_rda": 0,
+    "raw": "204c04190000044d",
+    "software_index": 25
+  }
+}

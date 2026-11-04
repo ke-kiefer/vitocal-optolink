@@ -1,0 +1,422 @@
+[
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "0101",
+    "data_type": "IS10",
+    "length": 2,
+    "measurement": "temperature",
+    "name": "Aussentemperatur",
+    "unit": "°C"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "010d",
+    "data_type": "IS10",
+    "length": 2,
+    "measurement": "temperature",
+    "name": "WWTemperatur_oben",
+    "unit": "°C"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "16A4",
+    "data_type": "IUNON",
+    "length": 4,
+    "measurement": "power",
+    "name": "Verdichter_Leistung",
+    "unit": "W"
+  },
+  {
+    "access_mode": "R",
+    "active": false,
+    "address": "16A5",
+    "data_type": "IUNON",
+    "length": 2,
+    "measurement": "power",
+    "name": "Verdichter_Leistung_WW",
+    "unit": "W"
+  },
+  {
+    "access_mode": "R",
+    "active": false,
+    "address": "16A0",
+    "data_type": "IUNON",
+    "length": 2,
+    "measurement": "power",
+    "name": "Waermeleistung_Heizen",
+    "unit": "W"
+  },
+  {
+    "access_mode": "R",
+    "active": false,
+    "address": "16A1",
+    "data_type": "IUNON",
+    "length": 2,
+    "measurement": "power",
+    "name": "Waermeleistung_WW",
+    "unit": "W"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "6000",
+    "data_type": "IS10",
+    "length": 2,
+    "measurement": "temperature",
+    "name": "WWSollTemperatur",
+    "unit": "°C"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "1800",
+    "data_type": "IS10",
+    "length": 2,
+    "measurement": "temperature",
+    "name": "VorlauftempSollHK1",
+    "unit": "°C"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "0105",
+    "data_type": "IS10",
+    "length": 2,
+    "measurement": "temperature",
+    "name": "VorlauftempSek",
+    "unit": "°C"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "0106",
+    "data_type": "IS10",
+    "length": 2,
+    "measurement": "temperature",
+    "name": "RuecklauftempSek",
+    "unit": "°C"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "B421",
+    "data_type": "IUNONS",
+    "length": 2,
+    "measurement": "percentage",
+    "name": "Sekundaerpumpe",
+    "unit": "%"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "0103",
+    "data_type": "IS10",
+    "length": 2,
+    "measurement": "temperature",
+    "name": "VorlauftempPrim",
+    "unit": "°C"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "0104",
+    "data_type": "IS10",
+    "length": 2,
+    "measurement": "temperature",
+    "name": "RuecklauftempPrim",
+    "unit": "°C"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "163F",
+    "data_type": "IUNON",
+    "length": 1,
+    "name": "FaktorEnergiebilanz"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "1640",
+    "data_type": "IU10",
+    "length": 4,
+    "measurement": "energy",
+    "name": "Heizwaerme",
+    "unit": "kWh"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "1660",
+    "data_type": "IU10",
+    "length": 4,
+    "measurement": "energy",
+    "name": "Heizenergie",
+    "unit": "kWh"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "1650",
+    "data_type": "IU10",
+    "length": 4,
+    "measurement": "energy",
+    "name": "WWwaerme12M",
+    "unit": "kWh"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "1670",
+    "data_type": "IU10",
+    "length": 4,
+    "measurement": "energy",
+    "name": "WWenergie12M",
+    "unit": "kWh"
+  },
+  {
+    "access_mode": "X",
+    "active": true,
+    "address": "B800",
+    "data_type": "F_E",
+    "length": 16,
+    "name": "Energiebilanz"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "B420",
+    "data_type": "IUNONS",
+    "length": 2,
+    "measurement": "percentage",
+    "name": "Primaerquelle",
+    "unit": "%"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "B422",
+    "data_type": "IUNONS",
+    "length": 2,
+    "measurement": "percentage",
+    "name": "Warmwasserpumpe",
+    "unit": "%"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "B423",
+    "data_type": "IUNONS",
+    "length": 2,
+    "measurement": "percentage",
+    "name": "Verdichter",
+    "unit": "%"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "B424",
+    "data_type": "IUNONS",
+    "length": 2,
+    "measurement": "percentage",
+    "name": "Expansionsventil",
+    "unit": "%"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "0488",
+    "data_type": "IUNON",
+    "length": 1,
+    "measurement": "binary",
+    "name": "EHeizung_Stufe1"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "0489",
+    "data_type": "IUNON",
+    "length": 1,
+    "measurement": "binary",
+    "name": "EHeizung_Stufe2"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "0580",
+    "data_type": "IU3600",
+    "length": 4,
+    "measurement": "duration",
+    "name": "Laufzeit_Verdichter",
+    "unit": "h"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "0588",
+    "data_type": "IU3600",
+    "length": 4,
+    "measurement": "duration",
+    "name": "Laufzeit_EHeizung_Stufe1",
+    "unit": "h"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "0589",
+    "data_type": "IU3600",
+    "length": 4,
+    "measurement": "duration",
+    "name": "Laufzeit_EHeizung_Stufe2",
+    "unit": "h"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "B410",
+    "data_type": "IS10S",
+    "length": 3,
+    "measurement": "pressure",
+    "name": "DruckSauggas",
+    "unit": "bar"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "B411",
+    "data_type": "IS10S",
+    "length": 3,
+    "measurement": "pressure",
+    "name": "DruckHeissgas",
+    "unit": "bar"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "B409",
+    "data_type": "IS10S",
+    "length": 3,
+    "measurement": "temperature",
+    "name": "TempSauggas",
+    "unit": "°C"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "B40A",
+    "data_type": "IS10S",
+    "length": 3,
+    "measurement": "temperature",
+    "name": "TempHeissgas",
+    "unit": "°C"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "1680",
+    "data_type": "IS10",
+    "length": 1,
+    "name": "Jahresarbeitszahl"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "1681",
+    "data_type": "IS10",
+    "length": 1,
+    "name": "JahresarbeitszahlHeizen"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "1682",
+    "data_type": "IS10",
+    "length": 1,
+    "name": "JahresarbeitszahlWW"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "B000",
+    "data_type": "BA",
+    "length": 1,
+    "name": "Betriebsmodus"
+  },
+  {
+    "access_mode": "RW",
+    "active": true,
+    "address": "B020",
+    "data_type": "OO",
+    "length": 1,
+    "name": "WWeinmal"
+  },
+  {
+    "access_mode": "RW",
+    "active": true,
+    "address": "6000",
+    "data_type": "IS10",
+    "length": 2,
+    "max_value": 60,
+    "measurement": "temperature",
+    "min_value": 10,
+    "name": "SolltempWarmwasser",
+    "unit": "°C"
+  },
+  {
+    "access_mode": "RW",
+    "active": true,
+    "address": "2000",
+    "data_type": "IS10",
+    "length": 2,
+    "max_value": 30,
+    "measurement": "temperature",
+    "min_value": 10,
+    "name": "RaumtempSollHK1",
+    "unit": "°C"
+  },
+  {
+    "access_mode": "RW",
+    "active": true,
+    "address": "2007",
+    "data_type": "IS10",
+    "length": 2,
+    "max_value": 3.5,
+    "min_value": 0,
+    "name": "HKLNeigung"
+  },
+  {
+    "access_mode": "RW",
+    "active": true,
+    "address": "2006",
+    "data_type": "IS10",
+    "length": 2,
+    "max_value": 40,
+    "measurement": "temperature",
+    "min_value": -15,
+    "name": "HKLNiveau",
+    "unit": "°C"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "7304",
+    "data_type": "IU10",
+    "length": 2,
+    "measurement": "temperature",
+    "name": "Hysterese_Vorlauf_lowerLimit",
+    "unit": "°C"
+  },
+  {
+    "access_mode": "R",
+    "active": true,
+    "address": "7313",
+    "data_type": "IU10",
+    "length": 2,
+    "measurement": "temperature",
+    "name": "Hysterese_Vorlauf_upperLimit",
+    "unit": "°C"
+  }
+]

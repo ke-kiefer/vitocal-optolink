@@ -1,0 +1,82 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Vitocal Optolink",
+        "description": "Address of the pyvcontrol REST API that is connected to the heat pump via Optolink.",
+        "data": {
+          "name": "Name",
+          "host": "Host",
+          "port": "Port",
+          "base_path": "Base path",
+          "token": "API token"
+        },
+        "data_description": {
+          "name": "Device name; entity ids are derived from it.",
+          "base_path": "Path of the API, usually /api/vcontrol/.",
+          "token": "Only needed if the API requires a token (api_auth_mode)."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Token for {name}",
+        "description": "The API rejected the token. Enter the current token of the pyvcontrol API.",
+        "data": {
+          "token": "API token"
+        }
+      },
+      "reconfigure": {
+        "title": "Change connection",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "base_path": "Base path",
+          "token": "API token"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "The API is not reachable or the heat pump does not answer.",
+      "invalid_auth": "The API rejected the token.",
+      "busy": "The Optolink interface is busy. Try again in a few seconds.",
+      "not_pyvcontrol": "The address answers, but not like the pyvcontrol API (no /info).",
+      "unknown": "Unexpected error, see the log."
+    },
+    "abort": {
+      "already_configured": "This heat pump is already set up.",
+      "reauth_successful": "Token updated.",
+      "reconfigure_successful": "Connection updated.",
+      "wrong_device": "The API at this address belongs to a different heat pump."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Polling",
+        "data": {
+          "scan_interval": "Interval"
+        },
+        "data_description": {
+          "scan_interval": "Seconds between two reads of all values. One read takes about 7 seconds."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "betriebsmodus": {
+        "state": {
+          "OFF": "Off",
+          "WW": "Hot water only",
+          "HEATING_WW": "Heating and hot water"
+        }
+      },
+      "wweinmal": {
+        "state": {
+          "Off": "Off",
+          "Manual": "Manual",
+          "On": "On"
+        }
+      }
+    }
+  }
+}
