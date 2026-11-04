@@ -1,2 +1,7 @@
 /deploy_pi
 /tests/Monitor.log
+/tests/scancommands.log
+/.venv/
+__pycache__/
+*.pyc
+/pyvcontrol.egg-info/
