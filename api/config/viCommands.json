@@ -354,6 +354,34 @@
         "active": true
     },
     {
+        "name": "WWSollTemperatur2",
+        "unit": "°C",
+        "measurement": "temperature",
+        "address": "600C",
+        "length": 2,
+        "data_type": "IS10",
+        "access_mode": "R",
+        "active": true
+    },
+    {
+        "name": "FreigabeEHeizungWW",
+        "measurement": "binary",
+        "address": "6015",
+        "length": 1,
+        "data_type": "IUNON",
+        "access_mode": "R",
+        "active": true
+    },
+    {
+        "name": "Ventil_Heizen_WW",
+        "measurement": "binary",
+        "address": "0494",
+        "length": 1,
+        "data_type": "IUNON",
+        "access_mode": "R",
+        "active": true
+    },
+    {
         "name": "SolltempWarmwasser",
         "unit": "°C",
         "measurement": "temperature",
