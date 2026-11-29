@@ -39,9 +39,11 @@ class VitocalSensor(VitocalEntity, SensorEntity):
     @property
     def native_value(self) -> Any:
         raw = self.raw
-        if self.spec.device_class == SensorDeviceClass.ENUM and raw not in (self.spec.options or []):
-            # e.g. UNKNOWN_0x03 from the API
-            return None
+        if self.spec.device_class == SensorDeviceClass.ENUM:
+            # options are the API values in lower case (translation keys); unknown codes such as
+            # UNKNOWN_0x03 from the API become None
+            state = str(raw).lower() if raw is not None else None
+            return state if state in (self.spec.options or []) else None
         return raw
 
     @property

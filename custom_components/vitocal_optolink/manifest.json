@@ -1,6 +1,7 @@
 {
   "domain": "vitocal_optolink",
   "name": "Vitocal Optolink",
+  "categories": ["climate.heat_pumps_air_conditioning", "energy.meters_monitoring"],
   "codeowners": ["@ke-kiefer"],
   "config_flow": true,
   "documentation": "https://github.com/ke-kiefer/vitocal-optolink",

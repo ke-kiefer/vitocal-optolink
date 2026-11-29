@@ -67,16 +67,16 @@
     "sensor": {
       "betriebsmodus": {
         "state": {
-          "OFF": "Off",
-          "WW": "Hot water only",
-          "HEATING_WW": "Heating and hot water"
+          "off": "Off",
+          "ww": "Hot water only",
+          "heating_ww": "Heating and hot water"
         }
       },
       "wweinmal": {
         "state": {
-          "Off": "Off",
-          "Manual": "Manual",
-          "On": "On"
+          "off": "Off",
+          "manual": "Manual",
+          "on": "On"
         }
       }
     }

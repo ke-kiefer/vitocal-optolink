@@ -96,7 +96,7 @@ async def test_writable_only_with_limits(hass: HomeAssistant, api, entry: MockCo
     assert hass.states.get("number.vitocal_200_a_heizkennlinie_neigung").attributes["step"] == 0.1
     # no switch: the encoding of 0xB020 (WWeinmal) is not clarified, so it is shown read-only
     assert hass.states.async_entity_ids("switch") == []
-    assert hass.states.get("sensor.vitocal_200_a_warmwasser_einmalig").state == "Off"
+    assert hass.states.get("sensor.vitocal_200_a_warmwasser_einmalig").state == "off"
     # hysteresis is RW without limits in the API config: read-only
     assert hass.states.get("sensor.vitocal_200_a_hysterese_vorlauf_aus") is not None
 
@@ -112,9 +112,20 @@ async def test_shared_address_has_one_entity(hass: HomeAssistant, api, entry: Mo
 async def test_enum_and_binary(hass: HomeAssistant, api, entry: MockConfigEntry) -> None:
     await setup(hass, entry)
     mode = hass.states.get("sensor.vitocal_200_a_betriebsmodus")
-    assert mode.state == "HEATING_WW"
-    assert mode.attributes["options"] == ["OFF", "WW", "HEATING_WW"]
+    assert mode.state == "heating_ww"
+    assert mode.attributes["options"] == ["off", "ww", "heating_ww"]
     assert hass.states.get("binary_sensor.vitocal_200_a_heizstab_stufe_1").state == STATE_OFF
+
+
+async def test_enum_state_is_lower_case(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker,
+                                       entry: MockConfigEntry, values: dict[str, Any]) -> None:
+    """The API returns On/Off and OFF/WW/HEATING_WW; HA needs lower-case states for translations."""
+    values["WWeinmal"] = {**values["WWeinmal"], "raw": "On", "value": "On"}
+    mock_api(aioclient_mock, values)
+    await setup(hass, entry)
+    once = hass.states.get("sensor.vitocal_200_a_warmwasser_einmalig")
+    assert once.state == "on"
+    assert once.attributes["options"] == ["off", "manual", "on"]
 
 
 async def test_device(hass: HomeAssistant, api, entry: MockConfigEntry) -> None:

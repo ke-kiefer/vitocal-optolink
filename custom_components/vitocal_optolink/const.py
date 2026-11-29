@@ -25,10 +25,11 @@ MAX_WRITE_DELAY = 30
 # data types of pyvcontrol written as numbers (pyvcontrol.viControl.NUMERIC_TYPES)
 NUMERIC_TYPES = {"IS10", "IU10", "IUNON", "IU3600"}
 
-# options of enum values, as returned by the API (pyvcontrol.viData)
+# options of enum sensors: API values (pyvcontrol.viData) in lower case, as HA requires for
+# translation keys of states (OFF -> off, HEATING_WW -> heating_ww, On -> on)
 ENUM_OPTIONS = {
-    "BA": ["OFF", "WW", "HEATING_WW"],
-    "OO": ["Off", "Manual", "On"],
+    "BA": ["off", "ww", "heating_ww"],
+    "OO": ["off", "manual", "on"],
 }
 
 
