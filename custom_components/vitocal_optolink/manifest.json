@@ -1,11 +1,12 @@
 {
   "domain": "vitocal_optolink",
   "name": "Vitocal Optolink",
-  "codeowners": [],
+  "codeowners": ["@GITHUB_USER"],
   "config_flow": true,
-  "documentation": "https://github.com/",
+  "documentation": "https://github.com/GITHUB_USER/ha-vitocal-optolink",
   "integration_type": "device",
   "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/GITHUB_USER/ha-vitocal-optolink/issues",
   "requirements": [],
   "version": "0.1.0"
 }

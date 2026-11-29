@@ -16,7 +16,7 @@ from homeassistant.core import HomeAssistant
 from custom_components.vitocal_optolink.const import CONF_BASE_PATH, DOMAIN
 
 FIXTURES = Path(__file__).parent / "fixtures"
-HOST = "192.0.2.10"
+HOST = "192.0.2.10"  # documentation address (RFC 5737)
 BASE_URL = f"http://{HOST}:5000/api/vcontrol/"
 ENTRY_DATA = {CONF_HOST: HOST, CONF_PORT: 5000, CONF_BASE_PATH: "/api/vcontrol/"}
 
