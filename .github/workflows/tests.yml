@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  pytest:
+  integration:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,3 +21,19 @@ jobs:
         run: pip install pytest-homeassistant-custom-component==0.13.375
       - name: pytest
         run: python -m pytest -v -p no:cacheprovider
+
+  api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install
+        run: pip install pyserial deprecated flask
+      - name: unittest
+        # testViControl/testViTelegram contain outdated tests that fail since before the fork
+        run: python -m unittest -v tests.testViData tests.testWO1C tests.testWriteAPI

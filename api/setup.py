@@ -8,7 +8,7 @@ setup(name='pyvcontrol',
       author_email='j_ochen_573@freenet.de',
       packages=['pyvcontrol'],
       zip_safe=False,
-      install_requires=['pyserial', 'pyyaml', 'deprecated'],
+      install_requires=['pyserial', 'deprecated', 'flask'],
       classifiers=[
           #   3 - Alpha
           #   4 - Beta
@@ -19,7 +19,7 @@ setup(name='pyvcontrol',
           'Intended Audience :: Developers',
           'Topic :: Software Development :: Build Tools',
 
-          'License :: OSI Approved :: GPL-3',
+          'License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)',
 
           # Specify the Python versions you support here. In particular, ensure
           # that you indicate whether you support Python 2, Python 3 or both.

@@ -1,0 +1,8 @@
+{
+    "optolink_device": "/dev/ttyUSB0",
+    "api_port": 5000,
+    "api_basepath": "/api/vcontrol/",
+    "api_host": "0.0.0.0",
+    "api_write_enabled": false,
+    "serial_lock_timeout": 30
+}

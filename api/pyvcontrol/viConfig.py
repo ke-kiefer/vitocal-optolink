@@ -12,6 +12,10 @@ class viConfig:
         _config_dir = os.path.join(os.path.dirname(__file__), '../config')
         _cmds_path = os.path.join(_config_dir, 'viCommands.json')
         _config_path = os.path.join(_config_dir, 'viConfig.json')
+        if not os.path.exists(_config_path):
+            # viConfig.json is local to the server and not in the repository
+            _LOGGER.warning('config/viConfig.json missing, using viConfig.example.json')
+            _config_path = os.path.join(_config_dir, 'viConfig.example.json')
 
         self._cmds_json = json.load(open(_cmds_path, 'r'))
         self._commands = {c["name"]: viCommand(**{k: v for k, v in c.items() if k != "active"}) for c in self._cmds_json if c.get("active")}

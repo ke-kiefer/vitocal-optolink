@@ -1,13 +1,7 @@
-# ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ##
-#  Tests for Vitotronic 200 WO1C specifics (Vitocal 200-A, device id 0x204C).
-#
-#  Telegrams marked "log" are real responses from tests/testViessmann.log.
-#
-#  This program is free software: you can redistribute it and/or modify
-#  it under the terms of the GNU General Public License as published by
-#  the Free Software Foundation, either version 3 of the License, or
-#  (at your option) any later version.
-# ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ##
+"""Tests for Vitotronic 200 WO1C specifics (Vitocal 200-A, device id 0x204C).
+
+Telegrams marked "log" are real responses logged at the heating.
+"""
 
 import unittest
 from datetime import date

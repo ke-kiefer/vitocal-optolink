@@ -6,6 +6,33 @@
 Python package to communicate with Viessmann heatings via the optolink serial interface.
 Replacement for vcontrold when using a python environment.
 
+## Origin and changes
+
+This version is a further development of [pyvcontrol][pyvcontrol] by Jochen Schmähling
+(GPL-3.0-or-later, state of 2021/2022). `viControl.py`, `viData.py`, `viTelegram.py`, `viTools.py`
+and the older tests essentially come from there. Changed or new compared to the original:
+
+- REST API with Flask (`viAPI.py`), reading and writing, `GET /info` with the device id
+- command list as JSON (`config/viCommands.json`) instead of in the code, settings in `config/viConfig.json`
+- writing with limits, comparison before and read-back after writing
+- more data types (values with status byte `IS10S`/`IUNONS`, device id `DI`)
+- weekly energy balance via the function call `0xB800`
+- lock for the interface with a timeout, response 503 "busy" instead of hanging
+
+## Setup
+
+1. Create a Python environment: `python3 -m venv .venv && .venv/bin/pip install pyserial deprecated flask`
+2. Copy `config/viConfig.example.json` to `config/viConfig.json` and adjust it:
+   `optolink_device` (preferably the path under `/dev/serial/by-id/`), `api_write_enabled`.
+   `viConfig.json` is not in the repository, so a `git pull` does not overwrite it.
+3. Start: `.venv/bin/python -m pyvcontrol.viAPI` (in the `api/` folder), the API is then at
+   `http://<host>:5000/api/vcontrol/`.
+
+The API has no authentication yet. With `api_write_enabled: true`, anyone who can reach it on the
+network can write setpoints.
+
+## Original description
+
 New development based on
 -  [SmartHomeNG plugin (Python)][SHNGpyPlugin]
 -  [vcontrold][vcontrold]
@@ -14,8 +41,6 @@ Motivation:
 - Python module to access the Viessmann heating directly (without going through vcontrold)
 
 Limitations/known issues:
- - The parameters (e.g. command definitions) are part of the classes and no longer stored centrally.
-   The drawback is less user-friendliness - configuration should actually be separate from the code
  - only V200WO1C/P300 implemented.
 
 Example code:
@@ -60,6 +85,7 @@ Notes on the Vitotronic 200 WO1C (Vitocal 200-A, device id `0x204C`):
   ("external override"). The data type knows `OFF`, `WW`, `HEATING_WW`; other codes read appear as
   `UNKNOWN_0x..`.
 
+[pyvcontrol]: https://github.com/joppi588/pyvcontrol (pyvcontrol by Jochen Schmähling)
 [vcontrold]: https://github.com/openv (vcontrold)
 [SHNGpyPlugin]: https://github.com/sisamiwe/myplugins/tree/master/viessmann (SmartHomeNG python Plugin)
 [packaging guide]: https://packaging.python.org

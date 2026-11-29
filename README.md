@@ -1,25 +1,39 @@
 # Vitocal Optolink
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories/)
-[![Validate](https://github.com/GITHUB_USER/ha-vitocal-optolink/actions/workflows/validate.yml/badge.svg)](https://github.com/GITHUB_USER/ha-vitocal-optolink/actions/workflows/validate.yml)
-[![Tests](https://github.com/GITHUB_USER/ha-vitocal-optolink/actions/workflows/tests.yml/badge.svg)](https://github.com/GITHUB_USER/ha-vitocal-optolink/actions/workflows/tests.yml)
+[![Validate](https://github.com/ke-kiefer/vitocal-optolink/actions/workflows/validate.yml/badge.svg)](https://github.com/ke-kiefer/vitocal-optolink/actions/workflows/validate.yml)
+[![Tests](https://github.com/ke-kiefer/vitocal-optolink/actions/workflows/tests.yml/badge.svg)](https://github.com/ke-kiefer/vitocal-optolink/actions/workflows/tests.yml)
 
-Home Assistant integration for Viessmann heat pumps with a Vitotronic 200 type WO1C controller
-(tested: Vitocal 200-A, device id `0x204C`, Vitosoft list `CU401B_A`).
+Home Assistant integration and Optolink REST API for Viessmann heat pumps with a Vitotronic 200
+type WO1C controller (tested: Vitocal 200-A, device id `0x204C`, Vitosoft list `CU401B_A`).
 
-The integration does not talk to the Optolink interface itself. It uses the REST API of
-pyvcontrol (`/api/vcontrol/`), which runs on a computer at the Optolink adapter. The API needs the
-`GET /info` endpoint. Older pyvcontrol versions without `/info` are rejected.
+The repository contains two parts that are versioned together:
+
+| Folder | Content | Runs on |
+|---|---|---|
+| `custom_components/vitocal_optolink/` | Home Assistant integration (this is what HACS installs) | Home Assistant |
+| `api/` | pyvcontrol with a REST API (`/api/vcontrol/`), talks to the heat pump through the Optolink adapter | computer at the Optolink adapter, e.g. a Raspberry Pi |
+
+The integration does not talk to the Optolink interface itself, only to the API. It needs the
+`GET /info` endpoint, which older pyvcontrol versions do not have. For setting up the API see
+[api/README.md](api/README.md).
+
+## Origin
+
+The Optolink part in `api/` is based on [pyvcontrol](https://github.com/joppi588/pyvcontrol) by
+Jochen Schmähling. Without his project this one would not exist. Thank you! Communication,
+telegrams and data types essentially come from there. Additions include the REST API, the command
+list as JSON, writing with read-back, more data types and the weekly energy balance.
 
 ## Installation with HACS
 
 1. HACS → menu at the top right (⋮) → **Custom repositories**
-2. Add the repository `https://github.com/GITHUB_USER/ha-vitocal-optolink` with type **Integration**
+2. Add the repository `https://github.com/ke-kiefer/vitocal-optolink` with type **Integration**
 3. Search for **Vitocal Optolink** in HACS and download it
 4. Restart Home Assistant
 5. *Settings → Devices & services → Add integration → Vitocal Optolink*
 
-[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=GITHUB_USER&repository=ha-vitocal-optolink&category=integration)
+[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ke-kiefer&repository=vitocal-optolink&category=integration)
 
 Requires Home Assistant 2026.10 or newer.
 
@@ -87,9 +101,23 @@ integration there with host `127.0.0.1`, port `5050`.
 
 The icon in `custom_components/vitocal_optolink/brand/` is drawn by `scripts/make_icon.py`.
 
+Tests of the API (in `api/`, without a heat pump):
+
+```
+cd api
+pip install pyserial deprecated flask
+python -m unittest tests.testViData tests.testWO1C tests.testWriteAPI
+```
+
 ## Releasing
+
+API and integration share one version.
 
 1. Increase `version` in `custom_components/vitocal_optolink/manifest.json`
 2. Commit, tag `vX.Y.Z`, create a GitHub **release** for this tag
 
 HACS offers the releases as versions. A tag alone is not enough.
+
+## License
+
+GPL-3.0-or-later, see [LICENSE](LICENSE). This applies to the whole repository, as for pyvcontrol.

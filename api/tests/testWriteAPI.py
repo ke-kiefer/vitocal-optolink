@@ -1,13 +1,7 @@
-# ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ##
-#  Tests for writing values through the REST API (PUT /command/<name>).
-#
-#  The serial interface is simulated; each test checks what would have been sent to the heating.
-#
-#  This program is free software: you can redistribute it and/or modify
-#  it under the terms of the GNU General Public License as published by
-#  the Free Software Foundation, either version 3 of the License, or
-#  (at your option) any later version.
-# ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ## ##
+"""Tests for writing values through the REST API (PUT /command/<name>).
+
+The serial interface is simulated; each test checks what would have been sent to the heating.
+"""
 
 import unittest
 from datetime import date
@@ -31,7 +25,16 @@ def error_response(mode, address_hex, count):
     return packet + viTelegram._checksum_byte(packet)
 
 
-class TestWriteAPI(unittest.TestCase):
+class WriteEnabled(unittest.TestCase):
+    """Writing switched on, independent of the local config/viConfig.json."""
+
+    def setUp(self):
+        patcher = patch.object(api.VC_CONFIG, 'get_api_write_enabled', return_value=True)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+
+class TestWriteAPI(WriteEnabled):
 
     def put(self, command, body, serial):
         with patch('pyvcontrol.viControl.viSerial', return_value=serial):
@@ -325,7 +328,7 @@ class TestSerialLock(unittest.TestCase):
         self.assertLockFree()
 
 
-class TestBusyAPI(unittest.TestCase):
+class TestBusyAPI(WriteEnabled):
     """Another request holds the interface: 503 with status busy, nothing is sent."""
 
     def assertBusy(self, r):
